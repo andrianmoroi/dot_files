@@ -135,6 +135,9 @@ require("configs.fold")
 require("copilot")
 require("github")
 
+-- TODO[AM]: testing new github plugin.
+vim.pack.add{ 'https://github.com/justinmk/guh.nvim' }
+
 local mini = require("configs.mini")
 
 -------------------------------------------------------
