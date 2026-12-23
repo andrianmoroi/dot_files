@@ -616,3 +616,6 @@ map("n", '<leader>ml', markdown.insert_markdown_link, "Create new markdown link.
 local git = require("git")
 
 map("n", '<leader>mg', git.enable_git_mode, "Enable git mode.")
+
+map("n", "<leader>gh", ":Guh<CR>", "Open github.")
+

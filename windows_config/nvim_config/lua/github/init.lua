@@ -96,7 +96,7 @@ local function init_shortcuts()
     end, { buffer = true })
 end
 
-vim.keymap.set("n", "<leader>gh", function()
+vim.api.nvim_create_user_command("Github", function()
     local github_buf = find_buf_by_name(BufferName)
 
     if github_buf == nil then
