@@ -134,6 +134,7 @@ require("configs.fold")
 
 require("copilot")
 require("github")
+require("test_results")
 
 -- TODO[AM]: testing new github plugin.
 vim.pack.add{ 'https://github.com/justinmk/guh.nvim' }
@@ -601,6 +602,7 @@ function ShowOnlyErrors()
 end
 
 map('n', "<leader>de", ":lua ShowOnlyErrors()<CR>", "Show only error items in quickfix.")
+map('n', "<leader>dt", ":TestResults<CR>", "Open test restuls window.")
 
 -------------------------------------------------------
 --- Markdown settings
