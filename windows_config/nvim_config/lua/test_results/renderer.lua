@@ -26,9 +26,17 @@ end
 
 local function add_summary(lines, state, highlights)
     local passed, failed = 0, 0
+    local project_counts = {}
+    local projects = {}
     local total_duration = 0
     local has_durations = true
     for _, run in ipairs(state.runs) do
+        local counts = project_counts[run.project]
+        if not counts then
+            counts = { passed = 0, failed = 0 }
+            project_counts[run.project] = counts
+            table.insert(projects, run.project)
+        end
         if type(run.duration_seconds) == "number" then
             total_duration = total_duration + run.duration_seconds
         else
@@ -38,8 +46,10 @@ local function add_summary(lines, state, highlights)
             local outcome = test.outcome:lower()
             if outcome == "passed" then
                 passed = passed + 1
+                counts.passed = counts.passed + 1
             elseif outcome == "failed" then
                 failed = failed + 1
+                counts.failed = counts.failed + 1
             end
         end
     end
@@ -54,18 +64,47 @@ local function add_summary(lines, state, highlights)
             label = "TRX durations (sum)"
         end
     end
-    local prefix = string.format("%s: %s    ", label, duration)
-    local passed_text = string.format("Passed: %d", passed)
-    local failed_text = string.format("Failed: %d", failed)
-    table.insert(lines, prefix .. passed_text .. "    " .. failed_text)
-    local row = #lines - 1
-    table.insert(highlights, {
-        line = row, start_col = #prefix, end_col = #prefix + #passed_text, group = "DiagnosticOk",
-    })
-    local failed_start = #prefix + #passed_text + 4
-    table.insert(highlights, {
-        line = row, start_col = failed_start, end_col = failed_start + #failed_text, group = "DiagnosticError",
-    })
+    table.insert(lines, string.format("%s: %s", label, duration))
+    local names = {}
+    local name_width = #"Project"
+    for _, project in ipairs(projects) do
+        local name = vim.fn.fnamemodify(project, ":t")
+        names[project] = name
+        name_width = math.max(name_width, vim.fn.strdisplaywidth(name))
+    end
+    local passed_width = math.max(#"Passed", #tostring(passed))
+    local failed_width = math.max(#"Failed", #tostring(failed))
+    local function add_row(name, passed_value, failed_value, is_header, is_total)
+        local prefix = name .. string.rep(" ", name_width - vim.fn.strdisplaywidth(name) + 2)
+        local passed_text = string.format("%" .. passed_width .. "s", tostring(passed_value))
+        local failed_text = string.format("%" .. failed_width .. "s", tostring(failed_value))
+        local line = prefix .. passed_text .. "  " .. failed_text
+        table.insert(lines, line)
+        if not is_header then
+            local row = #lines - 1
+            if is_total then
+                table.insert(highlights, {
+                    line = row, end_col = #line, group = "Bold",
+                })
+            end
+            table.insert(highlights, {
+                line = row, start_col = #prefix, end_col = #prefix + #passed_text,
+                group = is_total and { "Bold", "DiagnosticOk" } or "DiagnosticOk",
+            })
+            local failed_start = #prefix + #passed_text + 2
+            table.insert(highlights, {
+                line = row, start_col = failed_start, end_col = failed_start + #failed_text,
+                group = is_total and { "Bold", "DiagnosticError" } or "DiagnosticError",
+            })
+        end
+    end
+    add_row("       ", "Passed", "Failed", true)
+    for _, project in ipairs(projects) do
+        local counts = project_counts[project]
+        add_row(names[project], counts.passed, counts.failed)
+    end
+    table.insert(lines, "")
+    add_row("Total", passed, failed, false, true)
     table.insert(lines, "")
 end
 

@@ -124,6 +124,10 @@ function dw
     }
 }
 
+function dt {
+    dotnet test --logger trx
+}
+
 function Complete-Project
 {
     param($wordToComplete, $commandAst, $cursorPosition)
